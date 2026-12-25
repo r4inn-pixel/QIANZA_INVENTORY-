@@ -21,10 +21,15 @@ export default function AuthGate({ children }) {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // =====================================
-  // MEMERIKSA SESI LOGIN
-  // =====================================
+  // KONFIGURASI ADMIN
+  const ADMIN_EMAIL =
+    import.meta.env.VITE_ADMIN_EMAIL ||
+    "rahmaniartir@gmail.com";
 
+  const ADMIN_USERNAME =
+    import.meta.env.VITE_ADMIN_USERNAME || "admin";
+
+  // MEMERIKSA SESI LOGIN
   useEffect(() => {
     let active = true;
 
@@ -61,29 +66,21 @@ export default function AuthGate({ children }) {
     };
   }, []);
 
-  // =====================================
   // LOGIN ADMIN
-  // =====================================
-
   async function handleLogin(event) {
     event.preventDefault();
 
     setErrorMessage("");
 
-    const adminUsername =
-      import.meta.env.VITE_ADMIN_USERNAME || "admin";
-
-    const adminEmail =
-      import.meta.env.VITE_ADMIN_EMAIL;
-
-    if (!adminEmail) {
-      setErrorMessage(
-        "Email Admin belum diatur di file .env.local."
-      );
+    if (!ADMIN_EMAIL) {
+      setErrorMessage("Email Admin belum diatur.");
       return;
     }
 
-    if (username.trim() !== adminUsername) {
+    if (
+      username.trim().toLowerCase() !==
+      ADMIN_USERNAME.trim().toLowerCase()
+    ) {
       setErrorMessage("Nama pengguna tidak sesuai.");
       return;
     }
@@ -98,13 +95,13 @@ export default function AuthGate({ children }) {
     try {
       const { data, error } =
         await supabase.auth.signInWithPassword({
-          email: adminEmail,
+          email: ADMIN_EMAIL,
           password: password,
         });
 
       if (error) {
         setErrorMessage(
-          "Login gagal. Periksa kembali username dan password."
+          "Login gagal. Periksa kembali password dan akun Admin."
         );
         return;
       }
@@ -120,10 +117,7 @@ export default function AuthGate({ children }) {
     }
   }
 
-  // =====================================
   // LOADING
-  // =====================================
-
   if (checking) {
     return (
       <div
@@ -142,18 +136,12 @@ export default function AuthGate({ children }) {
     );
   }
 
-  // =====================================
   // JIKA SUDAH LOGIN
-  // =====================================
-
   if (session) {
     return children;
   }
 
-  // =====================================
   // HALAMAN LOGIN
-  // =====================================
-
   return (
     <div
       style={{
@@ -179,8 +167,7 @@ export default function AuthGate({ children }) {
           boxSizing: "border-box",
         }}
       >
-        {/* LOGO RESMI QIANZA */}
-
+        {/* LOGO */}
         <div
           style={{
             textAlign: "center",
@@ -224,7 +211,6 @@ export default function AuthGate({ children }) {
         </div>
 
         {/* JUDUL LOGIN */}
-
         <div style={{ marginBottom: "23px" }}>
           <h3
             style={{
@@ -248,10 +234,8 @@ export default function AuthGate({ children }) {
         </div>
 
         {/* FORM LOGIN */}
-
         <form onSubmit={handleLogin}>
           {/* USERNAME */}
-
           <div style={{ marginBottom: "18px" }}>
             <label
               style={{
@@ -301,7 +285,6 @@ export default function AuthGate({ children }) {
           </div>
 
           {/* PASSWORD */}
-
           <div style={{ marginBottom: "20px" }}>
             <label
               style={{
@@ -379,7 +362,6 @@ export default function AuthGate({ children }) {
           </div>
 
           {/* PESAN ERROR */}
-
           {errorMessage && (
             <div
               style={{
@@ -397,7 +379,6 @@ export default function AuthGate({ children }) {
           )}
 
           {/* TOMBOL LOGIN */}
-
           <button
             type="submit"
             disabled={loading}
@@ -422,7 +403,6 @@ export default function AuthGate({ children }) {
         </form>
 
         {/* FOOTER */}
-
         <div
           style={{
             marginTop: "27px",
